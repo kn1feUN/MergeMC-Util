@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "refmap": "client-mergemc_utilities.refmap.json",
+  "package": "net.mergemc.utilities.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "LocalPlayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
