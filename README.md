@@ -37,7 +37,7 @@ Sodium, Iris, and Lithium are not required. The mod uses Fabric client APIs and 
 
 ## GitHub builds
 
-The GitHub Actions workflow builds and tests the mod on pushes and manual runs. Download the `mergemc-utilities` artifact from a completed workflow run to get the JAR.
+The GitHub Actions workflow builds and tests the mod on pushes and manual runs. Download the `mergemc-utilities` artifact from a completed workflow run to get the JAR. Pushing a version tag such as `v1.1.0` also creates a GitHub Release with the JAR attached.
 
 ## Configuration
 

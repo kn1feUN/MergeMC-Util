@@ -35,6 +35,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" "build/libs/mergemc-utilities-${version}.jar" \
-            --title "MergeMC Utilities ${version}" \
-            --generate-notes
+          jar="build/libs/mergemc-utilities-${version}.jar"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$jar" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$jar" \
+              --title "MergeMC Utilities ${version}" \
+              --generate-notes
+          fi
