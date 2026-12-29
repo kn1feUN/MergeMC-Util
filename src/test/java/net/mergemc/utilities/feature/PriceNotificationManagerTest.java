@@ -30,6 +30,22 @@ class PriceNotificationManagerTest {
     }
 
     @Test
+    void parsesCompactSaleAmountsWithoutTruncatingMultiplier() {
+        var result = PriceNotificationManager.parse("You sold Diamond for $50k");
+
+        assertNotNull(result);
+        assertEquals(new BigDecimal("50000"), result.totalPrice());
+    }
+
+    @Test
+    void parsesDecimalCompactAmountsWithCurrencySuffix() {
+        var result = PriceNotificationManager.parse("You sold Emerald for 2.5k coins");
+
+        assertNotNull(result);
+        assertEquals(new BigDecimal("2500.0"), result.totalPrice());
+    }
+
+    @Test
     void ignoresMessagesWithoutAnItemOrRecognizedPrice() {
         assertNull(PriceNotificationManager.parse("You bought an item"));
         assertNull(PriceNotificationManager.parse("You bought for $10"));

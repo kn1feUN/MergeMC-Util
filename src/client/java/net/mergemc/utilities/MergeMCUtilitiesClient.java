@@ -4,6 +4,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 import net.mergemc.utilities.config.ConfigManager;
 import net.mergemc.utilities.feature.AutomationManager;
 import net.mergemc.utilities.feature.Freecam;
@@ -25,6 +31,14 @@ public final class MergeMCUtilitiesClient implements ClientModInitializer {
         ConfigManager.load();
         Keybinds.register();
         NotificationHud.register();
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen || screen instanceof PauseScreen) {
+                Screens.getButtons(screen).add(Button.builder(
+                                Component.translatable("gui.mergemc_utilities.settings"),
+                                button -> client.setScreen(new SettingsScreen(screen)))
+                        .bounds(scaledWidth / 2 - 100, scaledHeight - 32, 200, 20).build());
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.screen == null && Keybinds.SETTINGS.consumeClick()) {
                 client.setScreen(new SettingsScreen(client.screen));

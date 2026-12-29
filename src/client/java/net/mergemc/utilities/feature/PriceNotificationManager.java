@@ -14,7 +14,9 @@ public final class PriceNotificationManager {
     private static final Pattern TRANSACTION = Pattern.compile(
             "\\b(bought|purchased|purchase|buy|sold|selling|sale)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern MONEY = Pattern.compile(
-            "(?:\\$\\s*([\\d][\\d,]*(?:\\.\\d{1,2})?)|\\b([\\d][\\d,]*(?:\\.\\d{1,2})?)\\s*(?:coins?|dollars?)\\b)",
+            "(?:\\$\\s*([\\d][\\d,]*(?:\\.\\d{1,2})?)([kmb])?|"
+                    + "\\b([\\d][\\d,]*(?:\\.\\d{1,2})?)([kmb])?\\s*(?:coins?|dollars?)\\b|"
+                    + "\\b([\\d][\\d,]*(?:\\.\\d{1,2})?)([kmb])\\b)",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern LEADING_COUNT = Pattern.compile("^\\s*(\\d+)\\s*(?:x|×)?\\s+(.+)$",
             Pattern.CASE_INSENSITIVE);
@@ -87,8 +89,27 @@ public final class PriceNotificationManager {
 
         BigDecimal totalPrice;
         try {
-            String rawPrice = moneyMatcher.group(1) != null ? moneyMatcher.group(1) : moneyMatcher.group(2);
+            String rawPrice;
+            String multiplier;
+            if (moneyMatcher.group(1) != null) {
+                rawPrice = moneyMatcher.group(1);
+                multiplier = moneyMatcher.group(2);
+            } else if (moneyMatcher.group(3) != null) {
+                rawPrice = moneyMatcher.group(3);
+                multiplier = moneyMatcher.group(4);
+            } else {
+                rawPrice = moneyMatcher.group(5);
+                multiplier = moneyMatcher.group(6);
+            }
             totalPrice = new BigDecimal(rawPrice.replace(",", ""));
+            if (multiplier != null) {
+                totalPrice = totalPrice.multiply(switch (multiplier.toLowerCase(Locale.ROOT)) {
+                    case "k" -> BigDecimal.valueOf(1_000L);
+                    case "m" -> BigDecimal.valueOf(1_000_000L);
+                    case "b" -> BigDecimal.valueOf(1_000_000_000L);
+                    default -> throw new IllegalStateException("Unexpected money multiplier: " + multiplier);
+                });
+            }
         } catch (NumberFormatException exception) {
             return null;
         }

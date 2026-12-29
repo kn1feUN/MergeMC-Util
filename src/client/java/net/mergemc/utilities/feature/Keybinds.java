@@ -19,6 +19,6 @@ public final class Keybinds {
         FREECAM = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.mergemc_utilities.freecam", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F6, CATEGORY));
         SETTINGS = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.mergemc_utilities.settings", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F7, CATEGORY));
+                "key.mergemc_utilities.settings", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_APOSTROPHE, CATEGORY));
     }
 }

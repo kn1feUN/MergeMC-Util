@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,5 +25,16 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mergemc-utilities
-          path: build/libs/mergemc-utilities-1.0.0.jar
+          path: |
+            build/libs/mergemc-utilities-[0-9]*.jar
+            !build/libs/mergemc-utilities-*-sources.jar
           if-no-files-found: error
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "build/libs/mergemc-utilities-${version}.jar" \
+            --title "MergeMC Utilities ${version}" \
+            --generate-notes
