@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 public final class SettingsScreen extends Screen {
     private final Screen parent;
     private Category category = Category.NOTIFICATIONS;
+    private int columnWidth = 150;
 
     public SettingsScreen(Screen parent) {
         super(Component.literal("MergeMC Utilities"));
@@ -20,19 +21,22 @@ public final class SettingsScreen extends Screen {
     protected void init() {
         clearWidgets();
         int center = width / 2;
-        int tabWidth = 90;
-        int totalTabs = Category.values().length * tabWidth;
-        int startX = center - totalTabs / 2;
+        int tabWidth = Math.max(40, Math.min(90, width / Category.values().length));
+        int startX = center - (Category.values().length * tabWidth) / 2;
         for (Category value : Category.values()) {
             int x = startX + value.ordinal() * tabWidth;
-            addRenderableWidget(Button.builder(Component.literal(value.label), button -> {
+            String tabLabel = value == category ? "› " + value.label : value.label;
+            addRenderableWidget(Button.builder(Component.literal(tabLabel), button -> {
                 category = value;
                 init();
             }).bounds(x, 36, tabWidth - 4, 20).build());
         }
 
-        int left = center - 154;
-        int right = center + 4;
+        int panelWidth = Math.max(40, Math.min(308, width - 12));
+        columnWidth = Math.min(150, (panelWidth - 4) / 2);
+        int panelLeft = center - (columnWidth * 2 + 4) / 2;
+        int left = panelLeft;
+        int right = panelLeft + columnWidth + 4;
         int top = 70;
         switch (category) {
             case NOTIFICATIONS -> {
@@ -84,7 +88,7 @@ public final class SettingsScreen extends Screen {
                         button -> net.minecraft.client.Minecraft.getInstance().setScreen(
                                 new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(this,
                                         net.minecraft.client.Minecraft.getInstance().options)))
-                        .bounds(left, top + 58, 308, 20).build());
+                        .bounds(left, top + 58, columnWidth * 2 + 4, 20).build());
             }
             case GENERAL -> {
                 toggle(left, top, "All features", () -> ConfigManager.config().enabled,
@@ -97,32 +101,36 @@ public final class SettingsScreen extends Screen {
                 addRenderableWidget(Button.builder(Component.literal("Reset settings"), button -> {
                     ConfigManager.reset();
                     init();
-                }).bounds(left, top + 30, 150, 20).build());
+                }).bounds(left, top + 30, columnWidth, 20).build());
                 addRenderableWidget(Button.builder(Component.literal("Save configuration"), button -> ConfigManager.save())
-                        .bounds(right, top + 30, 150, 20).build());
+                        .bounds(right, top + 30, columnWidth, 20).build());
             }
         }
 
+        int footerWidth = Math.max(40, Math.min(100, (width - 28) / 2));
+        int footerGap = 8;
+        int footerLeft = center - footerWidth - footerGap / 2;
+        int footerRight = center + footerGap / 2;
         addRenderableWidget(Button.builder(Component.literal("Save"), button -> ConfigManager.save())
-                .bounds(center - 154, height - 34, 100, 20).build());
+                .bounds(footerLeft, height - 34, footerWidth, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> {
             ConfigManager.save();
             onClose();
-        }).bounds(center + 54, height - 34, 100, 20).build());
+        }).bounds(footerRight, height - 34, footerWidth, 20).build());
     }
 
     private void toggle(int x, int y, String label, BooleanGetter getter, BooleanSetter setter) {
         addRenderableWidget(Button.builder(Component.literal(label + ": " + enabledLabel(getter.get())), button -> {
             setter.set(!getter.get());
             init();
-        }).bounds(x, y, 150, 20).build());
+        }).bounds(x, y, columnWidth, 20).build());
     }
 
     private void adjust(int x, int y, String label, TextGetter value, Runnable cycle) {
         addRenderableWidget(Button.builder(Component.literal(label + ": " + value.get() + "  ›"), button -> {
             cycle.run();
             init();
-        }).bounds(x, y, 150, 20).build());
+        }).bounds(x, y, columnWidth, 20).build());
     }
 
     private void cyclePosition() {
@@ -136,6 +144,9 @@ public final class SettingsScreen extends Screen {
     }
 
     private static float cycleFloat(float current, float minimum, float maximum, float step) {
+        if (!Float.isFinite(current)) {
+            return minimum;
+        }
         return current + step > maximum ? minimum : current + step;
     }
 

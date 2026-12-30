@@ -77,6 +77,9 @@ public final class ConfigManager {
     }
 
     private static float clamp(float value, float min, float max) {
+        if (!Float.isFinite(value)) {
+            return min;
+        }
         return Math.max(min, Math.min(value, max));
     }
 }
